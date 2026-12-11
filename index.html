@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10182f"><title>Dreamers Guild · World</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111a31;color:#fff;font-family:"DM Sans","Noto Sans TC",sans-serif;touch-action:none}
+#game{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#293c65,#111a31 80%)}canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;inset:0;pointer-events:none}.topbar{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.brand{display:flex;gap:10px;align-items:center;text-shadow:0 2px 12px #0007}.crest{width:40px;height:40px;border:1px solid #ffffff55;background:#182642cc;border-radius:13px;display:grid;place-items:center;color:#f6d58a;font-size:21px;box-shadow:0 8px 22px #0004}.brand b{font-size:13px;letter-spacing:.12em;display:block}.brand small{font-size:9px;color:#b8c6dd;letter-spacing:.2em}
+.profile{pointer-events:auto;display:flex;align-items:center;gap:10px;background:#14223bd9;border:1px solid #ffffff30;border-radius:15px;padding:8px 12px;backdrop-filter:blur(12px);box-shadow:0 8px 25px #0003}.avatar{width:31px;height:31px;border-radius:10px;background:linear-gradient(135deg,#ffe3a2,#e8a86a);display:grid;place-items:center;font-size:17px}.profile b{font-size:11px;display:block}.profile small{font-size:9px;color:#b8c6dd}
+.xpbar{height:4px;background:#ffffff25;border-radius:9px;width:100px;margin-top:5px;overflow:hidden}.xpbar span{display:block;height:100%;background:#f3d184;width:0}
+.questhud{position:absolute;top:83px;left:20px;width:210px;padding:13px 14px;border-radius:15px;background:#14223bd9;border:1px solid #ffffff28;backdrop-filter:blur(10px);box-shadow:0 8px 25px #0003;pointer-events:auto}.questhud .eyebrow{font-size:8px;letter-spacing:.18em;color:#f3d184;font-weight:800}.questhud b{display:block;font-size:12px;margin:6px 0 3px}.questhud small{font-size:9px;color:#b8c6dd;line-height:1.5}.questhud button{margin-top:9px;border:0;background:#f2d18c;color:#392b18;border-radius:8px;padding:7px 10px;font-size:9px;font-weight:800}
+.controls{position:absolute;bottom:20px;left:20px;display:flex;gap:8px;pointer-events:auto}.control{border:1px solid #ffffff35;background:#14223bd9;color:white;border-radius:13px;padding:11px 13px;font-size:10px;font-weight:700;backdrop-filter:blur(10px);box-shadow:0 8px 20px #0003}
+.hint{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);font-size:10px;color:#e4ebf7;background:#14223ba8;border:1px solid #ffffff20;border-radius:99px;padding:9px 14px;white-space:nowrap;pointer-events:none}
+.maplabel{position:absolute;right:20px;bottom:20px;color:#d5e0f2;font-size:9px;letter-spacing:.16em;text-shadow:0 2px 8px #000;pointer-events:none}
+.panelback{position:absolute;inset:0;background:#0711269c;display:none;align-items:center;justify-content:center;padding:18px;pointer-events:auto;backdrop-filter:blur(5px)}.panelback.show{display:flex}
+.panel{width:min(440px,100%);max-height:85vh;overflow:auto;border:1px solid #ffffff45;border-radius:22px;background:linear-gradient(145deg,#233657,#14223b);box-shadow:0 25px 80px #0008;padding:23px;position:relative}
+.close{position:absolute;right:14px;top:14px;border:1px solid #ffffff30;background:#ffffff12;color:white;width:30px;height:30px;border-radius:50%;font-size:17px}
+.panel .eyebrow{color:#f3d184;font-size:9px;letter-spacing:.18em;font-weight:800}.panel h2{font-size:23px;margin:9px 0 7px}.panel p{font-size:12px;line-height:1.8;color:#c6d1e4}.panel label{display:block;font-size:10px;color:#d5e0f2;margin:12px 0 6px}.panel input,.panel textarea,.panel select{width:100%;background:#0f1b31;border:1px solid #ffffff30;border-radius:10px;color:white;padding:11px;font:inherit;font-size:12px;outline:none}.panel textarea{min-height:82px;resize:vertical}.goldbtn{border:0;background:#f3d184;color:#352817;border-radius:11px;padding:12px 15px;font-weight:800;font-size:11px;width:100%;margin-top:13px}.wishgrid{display:grid;gap:8px;margin-top:13px}.wishitem{background:#ffffff0d;border:1px solid #ffffff20;border-radius:12px;padding:12px}.wishitem b{font-size:10px;color:#f3d184}.wishitem p{margin:6px 0;font-size:12px;color:#fff}.wishitem button{border:0;border-radius:99px;background:#ffffff15;color:#f4d68e;padding:6px 10px;font-size:10px}
+.toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px);opacity:0;transition:.25s;background:#f3d184;color:#332719;border-radius:99px;padding:10px 16px;font-size:11px;font-weight:800;pointer-events:none;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+.intro{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 35%,#355477d9,#0b1428f5 72%);backdrop-filter:blur(9px)}.intro.hidden{display:none}.introcard{width:min(520px,100%);text-align:center;padding:34px 30px 28px;border:1px solid #ffffff35;border-radius:28px;background:linear-gradient(145deg,#253c5b,#101d34);box-shadow:0 28px 100px #0009}.introcrest{width:68px;height:68px;border-radius:22px;margin:0 auto 18px;display:grid;place-items:center;font-size:30px;color:#f6d58a;border:1px solid #f6d58a66;background:#f6d58a12}.introcard .eyebrow{font-size:10px;letter-spacing:.25em;color:#f3d184;font-weight:800}.introcard h1{font-size:clamp(27px,6vw,42px);letter-spacing:.03em;margin:12px 0 8px}.introcard p{font-size:12px;line-height:1.9;color:#c7d4e8;margin:0 auto 20px;max-width:380px}.introcard input{width:100%;max-width:300px;background:#0f1b31;border:1px solid #ffffff35;border-radius:12px;color:#fff;padding:13px;font:inherit;font-size:13px;text-align:center}.roles{display:flex;justify-content:center;gap:8px;margin:14px 0 4px;flex-wrap:wrap}.role{border:1px solid #ffffff30;background:#ffffff0b;color:#dce7f5;border-radius:12px;padding:10px 13px;font-size:11px}.role.active{border-color:#f3d184;background:#f3d18420;color:#f7d990}.introcard .goldbtn{max-width:300px}.introfoot{font-size:9px;color:#91a5c1;margin-top:14px;letter-spacing:.08em}.worldmeter{position:absolute;right:20px;top:83px;width:175px;padding:12px 13px;border-radius:14px;background:#14223bd9;border:1px solid #ffffff28;backdrop-filter:blur(10px);pointer-events:none}.worldmeter small{font-size:8px;letter-spacing:.15em;color:#f3d184;font-weight:800}.worldmeter b{display:block;font-size:11px;margin:5px 0}.worldmeter .meter{height:4px;border-radius:8px;background:#ffffff25;overflow:hidden}.worldmeter .meter span{display:block;height:100%;width:8%;background:linear-gradient(90deg,#f3d184,#a9e5bd)}
+@media(max-width:650px){.worldmeter{right:12px;top:62px;width:132px;padding:9px}.worldmeter b{font-size:9px}.worldmeter small{font-size:7px}.introcard{padding:28px 20px}.introcard h1{font-size:28px}}
+@media(max-width:650px){.topbar{top:12px;left:12px;right:12px}.crest{width:34px;height:34px}.brand b{font-size:10px}.brand small{font-size:8px}.profile{padding:6px 8px;gap:7px}.profile b{font-size:9px}.profile small{font-size:8px}.avatar{width:27px;height:27px}.xpbar{width:68px}.questhud{top:62px;left:12px;width:170px;padding:10px 11px}.questhud b{font-size:10px}.questhud small{font-size:8px}.questhud button{font-size:8px;padding:6px 8px}.controls{left:12px;bottom:12px;gap:5px}.control{padding:10px 11px;font-size:9px}.hint{bottom:65px;font-size:9px;padding:8px 11px}.maplabel{right:12px;bottom:17px;font-size:8px}.panel{padding:20px}.panel h2{font-size:20px}}
+</style></head>
+<body><div id="game"><canvas id="world"></canvas></div>
+<div class="intro" id="intro"><div class="introcard"><div class="introcrest">✦</div><div class="eyebrow">ASUS DREAMERS · NEW YEAR EVENT</div><h1>夢想公會島</h1><p>每個願望，都是一顆種子。踏上島嶼，遇見夥伴，讓 2027 的夢想一起發光。</p><input id="introName" maxlength="16" placeholder="輸入你的 Dreamer 暱稱" value=""><div class="roles"><button class="role active" data-role="探索者">探索者</button><button class="role" data-role="築夢師">築夢師</button><button class="role" data-role="連結者">連結者</button></div><button class="goldbtn" id="startGame">進入公會島　→</button><div class="introfoot">A SMALL WORLD BUILT BY EVERY DREAMER</div></div></div>
+<div class="hud">
+ <div class="topbar"><div class="brand"><div class="crest">✦</div><div><b>ASUS DREAMERS</b><small>THE GUILD ISLAND · 2027</small></div></div>
+ <div class="profile"><div class="avatar">🧭</div><div><b id="playerName">新手冒險者</b><small>LV.<span id="level">01</span> · <span id="xpText">0 XP</span></small><div class="xpbar"><span id="xpFill"></span></div></div></div></div>
+ <div class="questhud"><div class="eyebrow">✦ ACTIVE QUEST</div><b id="questTitle">初次踏上公會島</b><small id="questDesc">走到夢想神殿，種下你的第一個願望。</small><button id="questAction">查看任務</button></div>
+ <div class="worldmeter"><small>GUILD DREAM METER</small><b><span id="wishCount">3</span> 顆夢想種子已點亮</b><div class="meter"><span id="wishMeter"></span></div></div>
+ <div class="controls"><button class="control" id="mapBtn">⌖ 島嶼地圖</button><button class="control" id="bagBtn">✧ 我的徽章</button><button class="control" id="helpBtn">？ 操作說明</button></div>
+ <div class="hint" id="hint">點擊地面移動　·　靠近建築後點擊互動</div><div class="maplabel">DREAMERS GUILD ISLAND　/　01</div>
+ <div class="toast" id="toast"></div>
+</div>
+<div class="panelback" id="panelback"><div class="panel" id="panel"></div></div>
+<script>
+const canvas=document.querySelector("#world"),ctx=canvas.getContext("2d");
+let W=0,H=0,DPR=1,scale=1,camX=0,camY=0,last=0;
+const player={x:0,y:2.1,tx:0,ty:2.1,walk:0};
+let state=JSON.parse(localStorage.getItem("dream-world-save")||"null")||{name:"新手冒險者",role:"探索者",xp:0,wish:[],bless:[],badges:[]};
+const demoWishes=[{name:"Mia",cat:"冒險探索",text:"今年想安排一趟獨旅，去看看沒看過的風景。",likes:12,demo:true},{name:"Kevin",cat:"自我成長",text:"希望學會一項真正喜歡的新技能，持續挑戰自己。",likes:8,demo:true},{name:"匿名 Dreamer",cat:"生活願望",text:"想留多一點時間給自己和重要的人。",likes:16,demo:true},{name:"Alex",cat:"ASUS願望",text:"期待和不同團隊合作，做出讓自己驕傲的作品。",likes:6,demo:true}];
+let selectedRole="探索者";
+const spots=[
+ {id:"hall",name:"公會大廳",x:-3.6,y:-1.5,icon:"🏰",sub:"GUILD HALL",desc:"和其他 Dreamers 相遇，看看公會最近的消息。"},
+ {id:"shrine",name:"夢想神殿",x:2.6,y:-1.2,icon:"⛩️",sub:"WISH SHRINE",desc:"在這裡種下願望，讓夢想之樹開始生長。"},
+ {id:"forest",name:"星光森林",x:-3.5,y:2.1,icon:"🌲",sub:"STARLIGHT FOREST",desc:"探索森林裡的願望，為其他冒險者送上祝福。"},
+ {id:"museum",name:"成就博物館",x:3.7,y:2.1,icon:"🏛️",sub:"HALL OF ACHIEVEMENTS",desc:"收藏你的冒險徽章，記錄每一次成長。"}
+];
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);scale=Math.min(W/900,H/620);scale=Math.max(.55,Math.min(scale,1.12))}
+addEventListener("resize",resize);resize();
+function iso(x,y,z=0){let s=48*scale;return {x:W/2+(x-y)*s+camX,y:H*.51+(x+y)*s*.48-z*s+camY}}
+function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function ellipse(x,y,rx,ry,c){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}
+function line(points,color,w=2){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()}
+function rounded(x,y,w,h,r,c){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=c;ctx.fill()}
+function drawIsland(){
+ // distant stars
+ for(let i=0;i<55;i++){let x=(i*137.5%W),y=(i*71.3%H)*.72;ctx.globalAlpha=.25+(i%4)*.12;ctx.fillStyle="#d9e8ff";ctx.fillRect(x,y,1.5,1.5)}ctx.globalAlpha=1;
+ // island shadow and ground diamond
+ let p=[iso(-6,-4),iso(6,-4),iso(6,4),iso(-6,4)];
+ ctx.save();ctx.translate(0,14*scale);poly(p,"#101a30");ctx.restore();
+ poly(p,"#497f78","#85c9b5");
+ // island edge bevel
+ let edge=[iso(-6,4),iso(6,4),iso(6,4,.32),iso(-6,4,.32)];poly(edge,"#285e67");
+ // patches
+ for(let i=0;i<19;i++){let x=((i*37)%100)/10-5,y=((i*23)%60)/10-3;let q=iso(x,y,.02);ellipse(q.x,q.y,13*scale,5*scale,i%2?"#5b9583":"#568d7f")}
+ // paths
+ line([iso(-4,0,.04),iso(-2,0,.04),iso(0,0,.04),iso(2,0,.04),iso(3,1,.04)],"#d6c79c",12*scale);
+ line([iso(0,-3,.04),iso(0,-1,.04),iso(0,0,.04)],"#d6c79c",10*scale);
+ // water glints around edge
+ for(let i=0;i<22;i++){let x=-5.4+(i%11)*1.05,y=i<11?4.35:-4.35;let q=iso(x,y);line([{x:q.x-5,y:q.y+12},{x:q.x+7,y:q.y+10}],"#77c9d0",1.3)}
+}
+function drawTree(x,y,size=1){let p=iso(x,y);ellipse(p.x,p.y+5*scale,22*scale*size,8*scale*size,"#275b57");ctx.fillStyle="#795c4b";ctx.fillRect(p.x-4*scale*size,p.y-35*scale*size,8*scale*size,40*scale*size);for(let j=0;j<3;j++){let yy=p.y-(43+j*15)*scale*size;ellipse(p.x,yy,19*scale*size,20*scale*size,j===1?"#a4e1bd":"#78cda8")}ellipse(p.x-8*scale*size,p.y-62*scale*size,4*scale,4*scale,"#f5d88f")}
+function drawBuilding(s){
+ let p=iso(s.x,s.y);let k=scale;
+ ellipse(p.x,p.y+5*k,55*k,18*k,"#214d4c88");
+ // base
+ poly([{x:p.x-42*k,y:p.y-2*k},{x:p.x,y:p.y+18*k},{x:p.x+42*k,y:p.y-2*k},{x:p.x,y:p.y-22*k}],"#d8c69a");
+ // body
+ poly([{x:p.x-31*k,y:p.y-65*k},{x:p.x,y:p.y-49*k},{x:p.x,y:p.y+7*k},{x:p.x-31*k,y:p.y-10*k}],"#e7d8b8");
+ poly([{x:p.x,y:p.y-49*k},{x:p.x+31*k,y:p.y-65*k},{x:p.x+31*k,y:p.y-10*k},{x:p.x,y:p.y+7*k}],"#b9c6d3");
+ // roof
+ poly([{x:p.x-38*k,y:p.y-64*k},{x:p.x,y:p.y-91*k},{x:p.x+38*k,y:p.y-64*k},{x:p.x,y:p.y-43*k}],"#536b94");
+ poly([{x:p.x-38*k,y:p.y-64*k},{x:p.x,y:p.y-91*k},{x:p.x,y:p.y-79*k},{x:p.x-38*k,y:p.y-53*k}],"#7488b2");
+ // door
+ rounded(p.x-7*k,p.y-29*k,14*k,34*k,6*k,"#755e55");
+ // windows
+ rounded(p.x-25*k,p.y-39*k,10*k,12*k,3*k,"#f5d98e");rounded(p.x+14*k,p.y-39*k,10*k,12*k,3*k,"#f5d98e");
+ // sign hover
+ let bob=Math.sin(Date.now()/450+s.x)*2*k;
+ rounded(p.x-39*k,p.y-120*k+bob,78*k,22*k,8*k,"#14233de8");
+ ctx.fillStyle="#f4d58e";ctx.font=`700 ${9*k}px DM Sans, sans-serif`;ctx.textAlign="center";ctx.fillText(s.sub,p.x,p.y-105*k+bob);
+ ctx.fillStyle="#fff";ctx.font=`600 ${11*k}px "Noto Sans TC"`;ctx.fillText(s.name,p.x,p.y+34*k);
+}
+function drawDecor(){for(let i=0;i<12;i++){let x=-5+(i*17%100)/10,y=-3+(i*29%60)/10;if(Math.abs(x)<2&&Math.abs(y)<1.7)continue;drawTree(x,y,.55+(i%3)*.1)}}
+function drawPlayer(){let p=iso(player.x,player.y,.04);let bob=Math.sin(player.walk)*2*scale;ellipse(p.x,p.y+8*scale,13*scale,5*scale,"#173f43aa"); // legs
+ rounded(p.x-7*scale,p.y-14*scale+bob,6*scale,17*scale,3*scale,"#33476a");rounded(p.x+1*scale,p.y-14*scale-bob,6*scale,17*scale,3*scale,"#263b5d");
+ // cloak/body
+ poly([{x:p.x-12*scale,y:p.y-31*scale+bob},{x:p.x+11*scale,y:p.y-31*scale+bob},{x:p.x+13*scale,y:p.y-8*scale},{x:p.x,y:p.y-2*scale},{x:p.x-13*scale,y:p.y-8*scale}],"#6379e8");
+ ellipse(p.x,p.y-38*scale+bob,10*scale,11*scale,"#f2c69c");
+ // hood
+ poly([{x:p.x-12*scale,y:p.y-39*scale+bob},{x:p.x,y:p.y-55*scale+bob},{x:p.x+12*scale,y:p.y-39*scale+bob},{x:p.x+8*scale,y:p.y-31*scale+bob},{x:p.x-8*scale,y:p.y-31*scale+bob}],"#f0c76f");
+ ellipse(p.x,p.y-38*scale+bob,5*scale,7*scale,"#f0c69c");
+}
+function draw(){ctx.clearRect(0,0,W,H);let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1a2b4d");g.addColorStop(1,"#101a30");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // far aurora haze
+ let rg=ctx.createRadialGradient(W*.5,H*.5,30,W*.5,H*.5,W*.55);rg.addColorStop(0,"#42627a66");rg.addColorStop(1,"#17223a00");ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+ drawIsland();drawDecor();spots.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(drawBuilding);drawTree(.15,-.65,1.15);drawPlayer();
+ // interaction rings
+ let near=spots.find(s=>Math.hypot(s.x-player.x,s.y-player.y)<1.35);if(near){let p=iso(near.x,near.y);ctx.strokeStyle="#f5d58a";ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y-75*scale,25*scale,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#f5d58a";ctx.font=`700 ${10*scale}px sans-serif`;ctx.textAlign="center";ctx.fillText("點擊互動",p.x,p.y-108*scale)}
+}
+function loop(t){let dt=Math.min((t-last)/1000||0,.04);last=t;let dx=player.tx-player.x,dy=player.ty-player.y,d=Math.hypot(dx,dy);if(d>.035){player.x+=dx/d*Math.min(d,dt*3.2);player.y+=dy/d*Math.min(d,dt*3.2);player.walk+=dt*12}else{player.walk=0}camX+=(W/2-(W/2+(player.x-player.y)*48*scale))*0.025;camY+=(H*.51-(H*.51+(player.x+player.y)*48*scale*.48))*0.025;draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+function toast(s){let e=document.querySelector("#toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1900)}
+function save(){localStorage.setItem("dream-world-save",JSON.stringify(state));updateHud()}
+function updateHud(){document.querySelector("#playerName").textContent=state.name;let lv=Math.floor(state.xp/50)+1;document.querySelector("#level").textContent=String(lv).padStart(2,"0");document.querySelector("#xpText").textContent=state.xp+" XP";document.querySelector("#xpFill").style.width=(state.xp%50/50*100)+"%";document.querySelector("#questTitle").textContent=state.wish.length?"探索更多公會願望":"初次踏上公會島";document.querySelector("#questDesc").textContent=state.wish.length?"到星光森林看看其他 Dreamers 的願望。":"走到夢想神殿，種下你的第一個願望。";let total=demoWishes.length+state.wish.length;document.querySelector("#wishCount").textContent=total;document.querySelector("#wishMeter").style.width=Math.min(100,total*8)+"%";}
+function panel(content){document.querySelector("#panel").innerHTML=content+'<button class="close" id="closePanel">×</button>';document.querySelector("#panelback").classList.add("show");document.querySelector("#closePanel").onclick=()=>document.querySelector("#panelback").classList.remove("show")}
+function shrine(){panel(`<div class="eyebrow">✦ WISH SHRINE</div><h2>夢想神殿</h2><p>把今年想完成的事，種進夢想之樹。每一個願望都是一顆新的種子。</p><label>Dreamer 暱稱</label><input id="wishName" maxlength="18" placeholder="匿名 Dreamer" value="${state.name==="新手冒險者"?"":state.name}"><label>願望類型</label><select id="wishCat"><option>冒險探索</option><option>自我成長</option><option>生活願望</option><option>ASUS願望</option></select><label>我的 2027 願望</label><textarea id="wishText" maxlength="120" placeholder="今年，我想要……"></textarea><button class="goldbtn" id="plantWish">種下願望　+20 XP</button>`);document.querySelector("#plantWish").onclick=()=>{let text=document.querySelector("#wishText").value.trim();if(!text){toast("先寫下一個願望吧！");return}state.name=document.querySelector("#wishName").value.trim()||"匿名 Dreamer";state.wish.unshift({name:state.name,cat:document.querySelector("#wishCat").value,text,likes:0});state.xp+=20;save();document.querySelector("#panelback").classList.remove("show");toast("願望種下成功！ +20 XP ✦")}}
+function forest(){let items=[...state.wish,...demoWishes];panel(`<div class="eyebrow">✦ STARLIGHT FOREST</div><h2>星光森林</h2><p>在森林裡遇見其他冒險者的願望，送上一份祝福，讓彼此的夢想更有力量。</p><div class="wishgrid">${items.map((x,i)=>`<div class="wishitem"><b>${x.cat} · ${x.name}</b><p>${x.text}</p><button data-send="${i}">♡ 送上祝福 ${x.likes||0}</button></div>`).join("")}</div>`);document.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>{let i=+b.dataset.send;let key=items[i].name+items[i].text;if(state.bless.includes(key)){toast("這個願望已經祝福過囉！");return}state.bless.push(key);state.xp+=5;items[i].likes=(items[i].likes||0)+1;save();b.textContent="♥ 已送出祝福";toast("+5 XP　祝福已送達！")})}
+function hall(){panel(`<div class="eyebrow">✦ GUILD HALL</div><h2>公會大廳</h2><p>歡迎回到 Dreamers Guild。這座島嶼由每一位願意相信夢想的人共同點亮。</p><div class="wishitem"><b>本週公會公告</b><p>新年冒險正式開始！完成許願、探索與祝福任務，收集你的第一枚公會徽章。</p></div><button class="goldbtn" id="editName">設定冒險者名稱</button>`);document.querySelector("#editName").onclick=()=>{let n=prompt("輸入你的 Dreamer 暱稱",state.name);if(n){state.name=n;save();document.querySelector("#panelback").classList.remove("show");toast("冒險者資料已更新")}}}
+function museum(){let badges=[["🌱","第一顆種子","完成第一次許願",state.wish.length>0],["💌","祝福使者","送出第一次祝福",state.bless.length>0],["⚡","冒險新星","累積 50 XP",state.xp>=50],["🌳","夢想園丁","種下 3 個願望",state.wish.length>=3]];panel(`<div class="eyebrow">✦ HALL OF ACHIEVEMENTS</div><h2>成就博物館</h2><p>每一枚徽章，都記錄著你在公會島上的一段冒險。</p><div class="wishgrid">${badges.map(b=>`<div class="wishitem"><b>${b[3]?b[0]:"🔒"} ${b[1]}</b><p>${b[2]}</p><small style="color:${b[3]?"#f3d184":"#aab7ce"}">${b[3]?"已解鎖":"尚未解鎖"}</small></div>`).join("")}</div>`)}
+function interact(s){if(s.id==="shrine")shrine();if(s.id==="forest")forest();if(s.id==="hall")hall();if(s.id==="museum")museum()}
+canvas.addEventListener("pointerdown",e=>{let rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;let nearest=null,dist=1e9;for(let s of spots){let p=iso(s.x,s.y);let d=Math.hypot(x-p.x,y-(p.y-35*scale));if(d<dist){dist=d;nearest=s}}if(nearest&&dist<85*scale){if(Math.hypot(nearest.x-player.x,nearest.y-player.y)<1.4){interact(nearest)}else{player.tx=nearest.x;player.ty=nearest.y;toast("正在前往："+nearest.name)}}else{let a=(x-W/2-camX)/(48*scale),b=(y-H*.51-camY)/(48*scale*.48);let wx=(a+b)/2,wy=(b-a)/2;player.tx=Math.max(-5.3,Math.min(5.3,wx));player.ty=Math.max(-3.3,Math.min(3.3,wy))}});
+document.querySelector("#questAction").onclick=()=>{if(!state.wish.length){player.tx=2.6;player.ty=-1.2;toast("前往夢想神殿吧！")}else{player.tx=-3.5;player.ty=2.1;toast("前往星光森林吧！")}};
+document.querySelector("#mapBtn").onclick=()=>panel(`<div class="eyebrow">✦ ISLAND GUIDE</div><h2>公會島地圖</h2><p>點選地點，冒險者就會前往該區域。</p><div class="wishgrid">${spots.map(s=>`<div class="wishitem"><b>${s.icon} ${s.name}</b><p>${s.desc}</p><button data-go="${s.id}">前往此地　↗</button></div>`).join("")}</div>`),document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{let s=spots.find(x=>x.id===b.dataset.go);player.tx=s.x;player.ty=s.y;document.querySelector("#panelback").classList.remove("show");toast("前往："+s.name)});
+document.querySelector("#bagBtn").onclick=museum;
+document.querySelector("#helpBtn").onclick=()=>panel(`<div class="eyebrow">✦ HOW TO PLAY</div><h2>冒險者操作手冊</h2><p>・點擊地面：移動角色。<br>・點擊建築：前往建築；靠近後再次點擊即可進入。<br>・手機：直接用手指點擊地面或建築。<br>・電腦：滑鼠點擊地面或建築。<br>・完成許願與祝福可獲得 XP，提升等級並解鎖徽章。</p><button class="goldbtn" id="gotIt">開始冒險</button>`),document.querySelector("#gotIt").onclick=()=>document.querySelector("#panelback").classList.remove("show");
+document.querySelector("#panelback").addEventListener("pointerdown",e=>{if(e.target.id==="panelback")e.target.classList.remove("show")});
+document.querySelectorAll(".role").forEach(b=>b.onclick=()=>{selectedRole=b.dataset.role;document.querySelectorAll(".role").forEach(x=>x.classList.toggle("active",x===b))});
+document.querySelector("#startGame").onclick=()=>{let n=document.querySelector("#introName").value.trim();if(n)state.name=n;state.role=selectedRole;save();document.querySelector("#intro").classList.add("hidden");toast("歡迎加入 Dreamers Guild！")};
+// Restore saved adventurers directly into the world; first-time visitors see the welcome gate.
+if(localStorage.getItem("dream-world-save")){document.querySelector("#intro").classList.add("hidden")}
+updateHud();
+</script></body></html>

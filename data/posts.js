@@ -14,7 +14,8 @@ window.POSTS=[
     "src": "assets/0225.mp4",
     "poster": "assets/0225-poster.jpg"
    }
-  ]
+  ],
+  "coverFit": "contain"
  },
  {
   "id": "p02",
@@ -28,9 +29,11 @@ window.POSTS=[
   "media": [
    {
     "type": "image",
-    "src": "assets/0311.jpg"
+    "src": "assets/0311.jpg",
+    "small": true
    }
-  ]
+  ],
+  "coverFit": "contain"
  },
  {
   "id": "p03",
@@ -47,7 +50,8 @@ window.POSTS=[
     "src": "assets/0318.mp4",
     "poster": "assets/0318-poster.jpg"
    }
-  ]
+  ],
+  "coverFit": "contain"
  },
  {
   "id": "p04",
@@ -64,7 +68,8 @@ window.POSTS=[
     "src": "assets/04.mp4",
     "poster": "assets/04-poster.jpg"
    }
-  ]
+  ],
+  "coverFit": "contain"
  },
  {
   "id": "p05",
@@ -137,7 +142,8 @@ window.POSTS=[
     "src": "assets/07.mp4",
     "poster": "assets/07-poster.jpg"
    }
-  ]
+  ],
+  "coverFit": "contain"
  },
  {
   "id": "p08",
@@ -155,6 +161,7 @@ window.POSTS=[
     "poster": "assets/08-poster.jpg"
    }
   ],
+  "coverFit": "contain",
   "es": "Tras el terremoto del 10 de agosto, nuestros compañeros de ASUS en Colombia están a salvo, aunque muchas comunidades siguen enfrentando la recuperación. ASUS realizó una donación de US$96.800 (comunicado) y habilitó sus oficinas como centro de acopio. Gracias a todos por su apoyo — sigamos unidos, apoyándonos mutuamente y avanzando juntos. 💛",
   "link": {
    "label": "新聞稿",
@@ -176,7 +183,8 @@ window.POSTS=[
     "src": "assets/09.mp4",
     "poster": "assets/09-poster.jpg"
    }
-  ]
+  ],
+  "coverFit": "contain"
  },
  {
   "id": "p10",
@@ -193,7 +201,8 @@ window.POSTS=[
     "src": "assets/10.mp4",
     "poster": "assets/10-poster.jpg"
    }
-  ]
+  ],
+  "coverFit": "contain"
  },
  {
   "id": "p11",
@@ -210,7 +219,8 @@ window.POSTS=[
     "src": "assets/11.mp4",
     "poster": "assets/11-poster.jpg"
    }
-  ]
+  ],
+  "coverFit": "contain"
  },
  {
   "id": "p12",
@@ -227,6 +237,7 @@ window.POSTS=[
     "src": "assets/1208.mp4",
     "poster": "assets/1208-poster.jpg"
    }
-  ]
+  ],
+  "coverFit": "contain"
  }
 ];
